@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#072525">
+  <meta name="description" content="从象形图腾到唐楷，拖动时间轴看汉字变迁。拼合古文字，临摹一笔一画，收藏字源故事。">
+  <title>字源博物馆 · 汉字千年演变互动台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23ab3622'/%3E%3Cpath d='M5 12V7H27V12M16 3V7M9 13H23L16 18V26L12 25M5 20H27' fill='none' stroke='%23ffedbe' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data/collection.js"></script>
+  <script defer src="js/geometry.js"></script>
+  <script defer src="data/glyphs.js"></script>
+  <script defer src="js/art.js"></script>
+  <script defer src="js/landscape.js"></script>
+  <script defer src="js/materials.js"></script>
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/paper.js"></script>
+  <script defer src="js/lab.js"></script>
+  <script defer src="js/trace.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <canvas id="hall" aria-hidden="true"></canvas>
+  <main id="museum" class="era-bronze" data-view="evolution">
+    <canvas id="scenery" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="identity">
+        <i data-icon="palace"></i>
+        <h1>字源博物馆</h1>
+        <i data-icon="mark"></i>
+      </div>
+      <button id="sound" aria-label="关闭声音" title="关闭声音" aria-pressed="true"><i data-icon="sound"></i></button>
+      <button id="cardShortcut" class="card-link"><i data-icon="poster"></i>典藏卡</button>
+    </header>
+
+    <section id="collection" aria-label="馆藏字库">
+      <div id="filters" aria-label="字库分类" role="group"></div>
+      <div class="rail">
+        <div id="letters" role="group" aria-label="横滑选择汉字"></div>
+        <button id="showAll" title="全部馆藏" aria-label="展开全部馆藏"><i data-icon="grid"></i></button>
+      </div>
+    </section>
+
+    <section id="evolution" class="view era-bronze" aria-label="千年演变">
+      <div class="epoch" aria-live="polite" aria-atomic="true">
+        <h2 class="ornate"><span id="eraTitle">西周 · 金文</span></h2>
+        <div id="eraDate">公元前 900 年</div>
+      </div>
+      <div id="showcase">
+        <canvas id="exhibit" role="button" tabindex="0" aria-label="马，西周金文，点击象形对照" aria-pressed="false"></canvas>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="track" aria-hidden="true">
+          <span id="graduations"></span><div id="stops"></div>
+          <div id="thumb"><b></b></div>
+        </div>
+        <input type="range" id="timeSlider" aria-label="演变时间轴" min="0" max="5" step="0.001" value="2">
+      </div>
+      <div class="actions evolution-actions">
+        <button id="play" class="action primary"><i data-icon="play"></i><span>自动演绎</span></button>
+        <button id="compare" class="action" aria-pressed="false"><i data-icon="layers"></i>象形对照</button>
+      </div>
+      <button id="label" class="paper placard" aria-label="查看字源故事">
+        <canvas id="vignette" aria-hidden="true"></canvas>
+        <span class="meta"><strong id="charName"></strong><span id="pinyin"></span><span id="method"></span><span id="radical"></span></span>
+        <span class="read-more">字源故事<i data-icon="right"></i></span>
+        <span id="note"></span>
+      </button>
+    </section>
+
+    <section id="lab" class="view" aria-label="拼字工坊" hidden>
+      <h2 class="ornate"><span>象形拼字实验室</span></h2>
+      <button id="atlas"><i data-icon="book"></i>图鉴解锁<span id="progress">0 / 10</span><span id="progressBars"></span><i data-icon="right"></i></button>
+      <div id="bench">
+        <div id="slots"><button class="slot" aria-label="第一个字槽"></button><i data-icon="plus"></i><button class="slot" aria-label="第二个字槽"></button></div>
+        <p id="labStatus" aria-live="polite">轻点或拖入两块木牌，拼成一个字</p>
+        <canvas id="particles" aria-hidden="true"></canvas>
+      </div>
+      <div id="workshop">
+        <div class="shelf-bar">
+          <button id="hint"><i data-icon="lamp"></i>提示</button>
+          <h3>象形木牌</h3>
+          <button id="empty"><i data-icon="reset"></i>清空</button>
+        </div>
+        <div id="pieces" role="group" aria-label="可选木牌"></div>
+      </div>
+      <article id="success" class="paper" aria-live="polite" hidden></article>
+    </section>
+
+    <section id="trace" class="view" aria-label="临摹描红" hidden>
+      <h2 class="ornate"><span id="traceTitle">临摹描红</span></h2>
+      <div id="scripts" role="group" aria-label="选择临摹书体"></div>
+      <div class="desk">
+        <div id="copyPaper">
+          <canvas id="model" aria-hidden="true"></canvas>
+          <canvas id="writing" aria-label="手指或鼠标临摹区"></canvas>
+          <div id="scoreSeal" hidden></div>
+        </div>
+      </div>
+      <div class="brushes">
+        <button class="swatch red" data-color="red" aria-pressed="true"><b></b>朱砂</button>
+        <button class="swatch black" data-color="black" aria-pressed="false"><b></b>松烟</button>
+        <span></span>
+        <button id="undo"><i data-icon="undo"></i>撤销</button>
+        <button id="rewrite"><i data-icon="reset"></i>清空</button>
+      </div>
+      <div id="comment" role="status">沿淡墨行笔，慢写浓润，快写劲利</div>
+      <div class="actions">
+        <button id="appraise" class="action primary"><i data-icon="seal"></i>品鉴</button>
+        <button id="traceCard" class="action"><i data-icon="poster"></i>典藏卡</button>
+      </div>
+    </section>
+    <nav id="navigation" aria-label="展厅导航">
+      <button data-target="evolution" aria-current="page"><i data-icon="evolve"></i>千年演变</button>
+      <button data-target="lab"><i data-icon="combine"></i>拼字工坊</button>
+      <button data-target="trace"><i data-icon="brush"></i>临摹描红</button>
+    </nav>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <dialog id="popup" aria-labelledby="dialogTitle">
+    <div class="dialog-wrap">
+      <h2 id="dialogTitle" class="ornate"></h2>
+      <button id="close" aria-label="关闭"><i data-icon="close"></i></button>
+      <div id="dialogBody"></div>
+    </div>
+  </dialog>
+</body>
+</html>
